@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>She Bee Jubail | Premium Home Bakery</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FCF8F3;
+            color: #2D2D2D;
+            scroll-behavior: smooth;
+        }
+        .cart-slide-over {
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .cart-slide-over.active {
+            transform: translateX(0);
+        }
+        .glass-nav {
+            background: rgba(252, 248, 243, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        .product-card:hover img {
+            transform: scale(1.05);
+        }
+        .btn-premium {
+            background-color: #2D2D2D;
+            color: #FCF8F3;
+            transition: all 0.3s ease;
+        }
+        .btn-premium:hover {
+            background-color: #4A4A4A;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-nav border-b border-stone-200">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex flex-col">
+                <span class="text-xl font-medium tracking-widest uppercase">She Bee</span>
+                <span class="text-[10px] tracking-[0.3em] uppercase opacity-60">Jubail Bakery</span>
+            </div>
+            
+            <button onclick="toggleCart()" class="relative p-2">
+                <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                <span id="cart-count" class="absolute top-0 right-0 bg-stone-800 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full hidden">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-32 pb-16 px-6 text-center">
+        <h1 class="text-4xl md:text-5xl font-light mb-4">Handcrafted Sweetness</h1>
+        <p class="text-stone-500 max-w-md mx-auto mb-8">Premium home-baked delights made with love in Jubail. Delivered fresh to your doorstep.</p>
+        <a href="https://instagram.com/_she_bee_jubail" target="_blank" class="text-sm font-medium border-b border-stone-400 pb-1 hover:opacity-60 transition-opacity">
+            @_she_bee_jubail
+        </a>
+    </header>
+
+    <!-- Menu Grid -->
+    <main class="max-w-7xl mx-auto px-6 pb-24">
+        <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Products will be injected here -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-stone-200 py-12 px-6 text-center">
+        <p class="text-xs tracking-widest text-stone-400 uppercase">© 2024 She Bee Jubail • Made with Taste</p>
+    </footer>
+
+    <!-- Cart Slide-over -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black/20 backdrop-blur-sm z-[60] hidden transition-opacity" onclick="toggleCart()"></div>
+    <aside id="cart-panel" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-[70] cart-slide-over shadow-2xl flex flex-col">
+        <div class="p-6 border-b border-stone-100 flex items-center justify-between">
+            <h2 class="text-lg font-medium">Your Order</h2>
+            <button onclick="toggleCart()" class="p-2 hover:bg-stone-50 rounded-full">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-6">
+            <!-- Cart items will be injected here -->
+            <div class="text-center py-20 text-stone-400" id="empty-cart-msg">
+                Your cart is empty
+            </div>
+        </div>
+
+        <div class="p-6 border-t border-stone-100 space-y-4">
+            <div class="flex justify-between items-center text-lg font-medium">
+                <span>Total</span>
+                <span id="cart-total">0 SAR</span>
+            </div>
+            <button onclick="checkout()" class="w-full btn-premium py-4 rounded-xl flex items-center justify-center gap-3">
+                <i data-lucide="message-circle" class="w-5 h-5"></i>
+                Place Order via WhatsApp
+            </button>
+            <p class="text-[10px] text-center text-stone-400 uppercase tracking-tighter">Orders are confirmed upon WhatsApp response</p>
+        </div>
+    </aside>
+
+    <script>
+        // Configuration & Data
+        const WHATSAPP_NUMBER = "966564822415";
+        const products = [
+            {
+                id: 1,
+                name: "Customized Cakes",
+                price: 120,
+                image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&auto=format&fit=crop",
+                description: "Elegant celebration cakes tailored to your theme.",
+                isStartingPrice: true
+            },
+            {
+                id: 2,
+                name: "Gourmet Cupcakes",
+                price: 5,
+                image: "https://images.unsplash.com/photo-1576618148400-f54bed99fcfd?w=600&auto=format&fit=crop",
+                description: "Soft, moist cupcakes with silky frosting."
+            },
+            {
+                id: 3,
+                name: "Fudgy Brownies",
+                price: 4,
+                image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=600&auto=format&fit=crop",
+                description: "Rich, decadent chocolate brownies."
+            },
+            {
+                id: 4,
+                name: "French Macarons",
+                price: 5,
+                image: "https://images.unsplash.com/photo-1569864358642-9d1684040f43?w=600&auto=format&fit=crop",
+                description: "Delicate meringue-based sandwich cookies.",
+                hasFlavors: true,
+                flavors: ["Chocolate", "Pista", "Rafaello", "Caramel", "Lemon Curd", "Berry Delight"]
+            }
+        ];
+
+        let cart = [];
+
+        // UI Initialization
+        function init() {
+            lucide.createIcons();
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = products.map(product => `
+                <div class="product-card group bg-white rounded-2xl overflow-hidden border border-stone-100 transition-all hover:shadow-sm">
+                    <div class="aspect-square overflow-hidden bg-stone-100">
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover transition-transform duration-500">
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-medium text-lg">${product.name}</h3>
+                            <span class="text-sm font-semibold">${product.isStartingPrice ? 'From ' : ''}${product.price} SAR</span>
+                        </div>
+                        <p class="text-xs text-stone-500 mb-4 line-clamp-2">${product.description}</p>
+                        
+                        ${product.hasFlavors ? `
+                            <select id="flavor-${product.id}" class="w-full mb-4 p-2 text-xs border border-stone-200 rounded-lg outline-none focus:border-stone-400">
+                                ${product.flavors.map(f => `<option value="${f}">${f}</option>`).join('')}
+                            </select>
+                        ` : ''}
+
+                        <div class="flex items-center gap-2">
+                            <div class="flex items-center border border-stone-200 rounded-lg bg-stone-50">
+                                <button onclick="adjustQty(${product.id}, -1)" class="px-3 py-2 hover:text-stone-400">-</button>
+                                <span id="qty-${product.id}" class="w-8 text-center text-sm">1</span>
+                                <button onclick="adjustQty(${product.id}, 1)" class="px-3 py-2 hover:text-stone-400">+</button>
+                            </div>
+                            <button onclick="addToCart(${product.id})" class="flex-1 btn-premium py-2 rounded-lg text-sm font-medium">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Cart Logic
+        function adjustQty(id, delta) {
+            const el = document.getElementById(`qty-${id}`);
+            let val = parseInt(el.innerText);
+            val = Math.max(1, val + delta);
+            el.innerText = val;
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const qty = parseInt(document.getElementById(`qty-${productId}`).innerText);
+            const flavor = product.hasFlavors ? document.getElementById(`flavor-${productId}`).value : null;
+
+            const cartItemId = flavor ? `${productId}-${flavor}` : productId;
+            const existing = cart.find(item => item.cartItemId === cartItemId);
+
+            if (existing) {
+                existing.quantity += qty;
+            } else {
+                cart.push({
+                    ...product,
+                    cartItemId,
+                    quantity: qty,
+                    selectedFlavor: flavor
+                });
+            }
+
+            // Reset UI qty
+            document.getElementById(`qty-${productId}`).innerText = "1";
+            
+            updateCartUI();
+            openCart();
+        }
+
+        function updateCartUI() {
+            const cartContainer = document.getElementById('cart-items');
+            const cartCount = document.getElementById('cart-count');
+            const cartTotal = document.getElementById('cart-total');
+            const emptyMsg = document.getElementById('empty-cart-msg');
+
+            if (cart.length === 0) {
+                cartContainer.innerHTML = `<div class="text-center py-20 text-stone-400" id="empty-cart-msg">Your cart is empty</div>`;
+                cartCount.classList.add('hidden');
+                cartTotal.innerText = `0 SAR`;
+                return;
+            }
+
+            cartCount.classList.remove('hidden');
+            cartCount.innerText = cart.reduce((acc, item) => acc + item.quantity, 0);
+
+            cartContainer.innerHTML = cart.map((item, index) => `
+                <div class="flex gap-4 group">
+                    <img src="${item.image}" class="w-16 h-16 object-cover rounded-lg">
+                    <div class="flex-1">
+                        <div class="flex justify-between">
+                            <h4 class="text-sm font-medium">${item.name}</h4>
+                            <button onclick="removeFromCart(${index})" class="text-stone-300 hover:text-red-400">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        ${item.selectedFlavor ? `<p class="text-[10px] text-stone-400 uppercase tracking-widest">${item.selectedFlavor}</p>` : ''}
+                        <div class="flex justify-between items-center mt-2">
+                            <span class="text-xs text-stone-500">${item.quantity} × ${item.price} SAR</span>
+                            <span class="text-sm font-medium">${item.quantity * item.price} SAR</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            const total = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+            cartTotal.innerText = `${total} SAR`;
+            
+            lucide.createIcons();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function toggleCart() {
+            const panel = document.getElementById('cart-panel');
+            const overlay = document.getElementById('cart-overlay');
+            panel.classList.toggle('active');
+            overlay.classList.toggle('hidden');
+        }
+
+        function openCart() {
+            const panel = document.getElementById('cart-panel');
+            const overlay = document.getElementById('cart-overlay');
+            panel.classList.add('active');
+            overlay.classList.remove('hidden');
+        }
+
+        function checkout() {
+            if (cart.length === 0) return alert("Your cart is empty!");
+
+            const total = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+            
+            let message = `*New Order from Website*\n`;
+            message += `--------------------------\n\n`;
+            
+            cart.forEach(item => {
+                const flavorStr = item.selectedFlavor ? ` (${item.selectedFlavor})` : '';
+                message += `• ${item.name}${flavorStr}\n`;
+                message += `  ${item.quantity} x ${item.price} SAR = *${item.quantity * item.price} SAR*\n\n`;
+            });
+
+            message += `--------------------------\n`;
+            message += `*Grand Total: ${total} SAR*\n\n`;
+            message += `Please confirm availability for delivery/pickup.`;
+
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${encodedMessage}`;
+            
+            window.open(whatsappUrl, '_blank');
+        }
+
+        init();
+    </script>
+</body>
+</html>
